@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Triagem de Elegibilidade Familiar (Imigração EUA)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f9fafb;
+        }
+        .form-step { display: none; }
+        .form-step-active { display: block; }
+        .progress-bar-fill { transition: width 0.3s ease-in-out; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+    <div class="bg-white p-8 rounded-lg shadow-xl w-full max-w-3xl">
+        <div id="formWrapper">
+            <div class="mb-6">
+                <h1 class="text-3xl font-bold text-gray-800 text-center mb-4">Análise Preliminar de Caso Familiar</h1>
+                <p class="text-center text-gray-500 mb-6">Formulário inicial para entender se o seu caso familiar é elegível. <strong class="text-red-600">Não constitui aconselhamento jurídico.</strong></p>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progressBar" class="bg-blue-600 h-2.5 rounded-full progress-bar-fill" style="width: 25%"></div>
+                </div>
+                <div id="progressLabel" class="text-center text-sm text-gray-600 mt-2">Etapa 1 de 4</div>
+            </div>
+
+            <form id="calcFormImigracao">
+                <div id="step-1" class="form-step form-step-active space-y-6">
+                    <fieldset>
+                        <legend class="text-xl font-semibold text-gray-700 mb-4">Etapa 1: Entender Status</legend>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Está dentro ou fora dos EUA?</label>
+                                <div class="space-y-2">
+                                    <label class="flex items-center gap-3 p-3 rounded-md border border-gray-200 hover:bg-gray-50 cursor-pointer">
+                                        <input type="radio" name="location" value="dentro_eua" class="w-4 h-4" required>
+                                        <span class="text-gray-700">Estou nos EUA</span>
+                                    </label>
+                                    <label class="flex items-center gap-3 p-3 rounded-md border border-gray-200 hover:bg-gray-50 cursor-pointer">
+                                        <input type="radio" name="location" value="fora_eua" class="w-4 h-4" required>
+                                        <span class="text-gray-700">Estou fora dos EUA</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Qual o seu Status?</label>
+                                <select id="status_atual" name="status_atual" class="w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                    <option value="">Selecione</option>
+                                    <option value="turista">Turista (B1/B2) ou ESTA</option>
+                                    <option value="estudante">Estudante (F1) Intercâmbio (J1)</option>
+                                    <option value="overstay">Estou sem Status (Overstay)</option>
+                                    <option value="ewi">Entrada pela fronteira (EWI)</option>
+                                    <option value="lpr">Possuo Green Card (LPR)</option>
+                                    <option value="cidadao">Sou Cidadão Americano</option>
+                                    <option value="outros">Outros/Não Sei</option>
+                                </select>
+                            </div>
+                        </div>
+                    </fieldset>
+                    <div class="flex justify-end mt-8">
+                        <button type="button" id="next-step-1" class="next-step bg-blue-600 text-white font-bold py-2 px-6 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition duration-200">Próximo</button>
+                    </div>
+                </div>
+
+                <div id="step-2" class="form-step space-y-6">
+                    <fieldset>
+                        <legend class="text-xl font-semibold text-gray-700 mb-4">Etapa 2: Motivo da Consulta</legend>
+                        <p class="text-sm text-gray-600">Casos familiares são avaliados conforme as categorias de preferência para familiares de cidadãos ou residentes permanentes dos EUA descritas pelo USCIS. <a href="https://www.uscis.gov/green-card/green-card-eligibility/green-card-for-family-preference-immigrants" class="text-blue-600 underline" target="_blank" rel="noopener noreferrer">Ver detalhes oficiais</a>.</p>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Qual situação melhor descreve sua necessidade de ajuda?</label>
+                                <select id="situacao" name="situacao" class="w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                    <option value="">Selecione</option>
+                                    <option value="peticionar_familiar">Quero solicitar Green Card/Petição para um familiar</option>
+                                    <option value="ser_peticionado">Preciso que um familiar me solicite</option>
+                                    <option value="regularizar_processo">Estou regularizando ou acompanhando um processo já iniciado</option>
+                                    <option value="outros">Outros</option>
+                                </select>
+                                <div id="situacao_outros" class="mt-2 hidden">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Descreva a situação</label>
+                                    <textarea id="situacao_outros_text" name="situacao_outros_text" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Qual o seu grau de parentesco?</label>
+                                <select id="parentesco" name="parentesco" class="w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                    <option value="">Selecione</option>
+                                    <option value="pai_mae">Pai/Mãe</option>
+                                    <option value="filho_filha">Filho/Filha</option>
+                                    <option value="conjuge">Cônjuge</option>
+                                    <option value="outros">Outros</option>
+                                </select>
+                                <div id="parentesco_outros" class="mt-2 hidden">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Descreva o parentesco</label>
+                                    <textarea id="parentesco_outros_text" name="parentesco_outros_text" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </fieldset>
+                    <div class="flex justify-between mt-8">
+                        <button type="button" class="prev-step bg-gray-200 text-gray-700 font-bold py-2 px-6 rounded-md hover:bg-gray-300">Anterior</button>
+                        <button type="button" id="next-step-2" class="next-step bg-blue-600 text-white font-bold py-2 px-6 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed" disabled>Próximo</button>
+                    </div>
+                </div>
+
+                <div id="step-3" class="form-step space-y-6">
+                    <legend class="text-xl font-semibold text-gray-700 mb-4">Etapa 3: Detalhes do Caso</legend>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Descreva brevemente o motivo do contato</label>
+                        <textarea id="detalhes_caso" name="detalhes_caso" rows="5" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required></textarea>
+                        <p class="text-xs text-gray-500 mt-1">Conte em poucas linhas sua situação atual, prazos importantes e quem é o familiar envolvido.</p>
+                    </div>
+                    <div class="flex justify-between mt-8">
+                        <button type="button" class="prev-step bg-gray-200 text-gray-700 font-bold py-2 px-6 rounded-md hover:bg-gray-300">Anterior</button>
+                        <button type="button" class="next-step bg-blue-600 text-white font-bold py-2 px-6 rounded-md hover:bg-blue-700">Próximo</button>
+                    </div>
+                </div>
+
+                <div id="step-4" class="form-step space-y-6">
+                    <fieldset>
+                        <legend class="text-xl font-semibold text-gray-700 mb-4">Etapa 4: Suas Informações</legend>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Nome Completo</label>
+                                <input type="text" id="name" name="name" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Principal</label>
+                                <input type="email" id="email" name="email" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Telefone (WhatsApp)</label>
+                                <input type="tel" id="phone" name="phone" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label for="referral" class="block text-sm font-medium text-gray-700 mb-1">Como nos encontrou?</label>
+                                <select id="referral" name="referral" class="w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="google">Google</option>
+                                    <option value="indicacao">Indicação de amigo</option>
+                                    <option value="social_media">Rede Social (Instagram, Facebook)</option>
+                                    <option value="outro">Outro</option>
+                                </select>
+                            </div>
+                        </div>
+                    </fieldset>
+                    <div class="flex justify-between items-center mt-8">
+                        <button type="button" class="prev-step bg-gray-200 text-gray-700 font-bold py-2 px-6 rounded-md hover:bg-gray-300">Anterior</button>
+                        <button type="submit" id="submit-button" class="bg-green-600 text-white font-bold py-2 px-6 rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition duration-200 w-48">
+                            <span id="submit-text">Analisar meu Caso</span>
+                            <span id="submit-loading" class="hidden">
+                                <svg class="animate-spin h-5 w-5 text-white mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                            </span>
+                        </button>
+                    </div>
+                    <div class="text-center mt-4">
+                        <a href="https://calendar.app.google/xZQZSHETH857F4Rj6" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-6 py-3 border border-blue-600 text-blue-600 font-semibold rounded-md hover:bg-blue-50 transition">Agendar diretamente na agenda</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div id="resultadoWrapper" class="text-center hidden">
+            <div id="resultadoIcon" class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6"></div>
+            <h1 id="resultadoTitulo" class="text-3xl font-bold text-gray-800 mb-4"></h1>
+            <p id="resultadoMensagem" class="text-lg text-gray-600 mb-8"></p>
+            <div class="bg-gray-50 p-6 rounded-lg text-left">
+                <h3 class="text-lg font-semibold text-gray-700 mb-4">Próximos Passos Recomendados:</h3>
+                <div id="resultadoProximosPassos"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 4;
+        const progressBar = document.getElementById('progressBar');
+        const progressLabel = document.getElementById('progressLabel');
+
+        function showStep(stepNumber) {
+            document.querySelectorAll('.form-step').forEach(step => step.classList.remove('form-step-active'));
+            document.querySelector(`#step-${stepNumber}`).classList.add('form-step-active');
+            const progress = (stepNumber / totalSteps) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressLabel.textContent = `Etapa ${stepNumber} de ${totalSteps}`;
+            currentStep = stepNumber;
+        }
+
+        function validateStep1() {
+            const location = document.querySelector('input[name="location"]:checked');
+            const status = document.getElementById('status_atual');
+            if (!location || !status.value) {
+                alert('Selecione onde você está e seu status atual.');
+                return false;
+            }
+            return true;
+        }
+
+        function validateStep2() {
+            const situacao = document.getElementById('situacao');
+            const parentesco = document.getElementById('parentesco');
+            if (!situacao.value || !parentesco.value) {
+                alert('Selecione o motivo da consulta e o grau de parentesco.');
+                return false;
+            }
+            if (situacao.value === 'outros' && !document.getElementById('situacao_outros_text').value.trim()) {
+                alert('Descreva a situação em "Outros".');
+                return false;
+            }
+            if (parentesco.value === 'outros' && !document.getElementById('parentesco_outros_text').value.trim()) {
+                alert('Descreva o parentesco em "Outros".');
+                return false;
+            }
+            return true;
+        }
+
+        function validateStep3() {
+            const detalhes = document.getElementById('detalhes_caso');
+            if (!detalhes.value.trim()) {
+                alert('Descreva o motivo do contato.');
+                return false;
+            }
+            return true;
+        }
+
+        document.getElementById('next-step-1').addEventListener('click', () => {
+            if (validateStep1()) showStep(2);
+        });
+        document.getElementById('next-step-2').addEventListener('click', () => {
+            if (validateStep2()) showStep(3);
+        });
+        document.querySelectorAll('#step-3 .next-step').forEach(btn => btn.addEventListener('click', () => {
+            if (validateStep3()) showStep(4);
+        }));
+        document.querySelectorAll('.prev-step').forEach(button => button.addEventListener('click', () => showStep(currentStep - 1)));
+
+        document.getElementById('situacao').addEventListener('change', (e) => {
+            const outrosDiv = document.getElementById('situacao_outros');
+            const outrosText = document.getElementById('situacao_outros_text');
+            if (e.target.value === 'outros') {
+                outrosDiv.classList.remove('hidden');
+                outrosText.required = true;
+            } else {
+                outrosDiv.classList.add('hidden');
+                outrosText.required = false;
+                outrosText.value = '';
+            }
+        });
+
+        document.getElementById('parentesco').addEventListener('change', (e) => {
+            const outrosDiv = document.getElementById('parentesco_outros');
+            const outrosText = document.getElementById('parentesco_outros_text');
+            if (e.target.value === 'outros') {
+                outrosDiv.classList.remove('hidden');
+                outrosText.required = true;
+            } else {
+                outrosDiv.classList.add('hidden');
+                outrosText.required = false;
+                outrosText.value = '';
+            }
+        });
+
+        document.querySelectorAll('#step-2 select').forEach(select => select.addEventListener('change', () => {
+            document.getElementById('next-step-2').disabled = false;
+        }));
+
+        document.getElementById('calcFormImigracao').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const submitButton = document.getElementById('submit-button');
+            const submitText = document.getElementById('submit-text');
+            const submitLoading = document.getElementById('submit-loading');
+            submitText.classList.add('hidden');
+            submitLoading.classList.remove('hidden');
+            submitButton.disabled = true;
+
+            const name = document.getElementById('name').value;
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData.entries());
+            data.name = name;
+
+            let funnel_category = 'nutricao';
+            let resultado = {};
+
+            const parentesco = data.parentesco;
+            const status = data.status_atual;
+            const situacao = data.situacao;
+            const proximidade = ['conjuge', 'filho_filha', 'pai_mae'].includes(parentesco);
+            const statusRegular = ['turista', 'estudante', 'lpr', 'cidadao'].includes(status);
+
+            if (proximidade && statusRegular) {
+                funnel_category = 'consulta_alta_prioridade';
+                resultado = {
+                    icon: getIcon('star', 'text-green-600', 'bg-green-100'),
+                    title: 'Consulta de Alta Prioridade',
+                    message: `Obrigado, ${name}. O grau de parentesco informado costuma se encaixar nas categorias familiares previstas pelo USCIS, o que indica forte potencial de elegibilidade.`,
+                    cta: `<a href="https://calendar.app.google/xZQZSHETH857F4Rj6" target="_blank" rel="noopener noreferrer" class="block w-full text-center bg-green-600 text-white font-bold py-3 px-6 rounded-md hover:bg-green-700 transition duration-200">Agendar Consulta Inicial Agora</a>`
+                };
+            } else if (proximidade || status !== 'outros') {
+                funnel_category = 'consulta_media_prioridade';
+                resultado = {
+                    icon: getIcon('briefcase', 'text-blue-600', 'bg-blue-100'),
+                    title: 'Análise de Caso Recomendada',
+                    message: `Obrigado, ${name}. Seu caso familiar pode se enquadrar em categorias de preferência, mas depende de documentos e histórico migratório. Recomendamos uma análise detalhada para avaliar ajustes ou processos consulares.`,
+                    cta: `<a href="https://calendar.app.google/xZQZSHETH857F4Rj6" target="_blank" rel="noopener noreferrer" class="block w-full text-center bg-blue-600 text-white font-bold py-3 px-6 rounded-md hover:bg-blue-700 transition duration-200">Agendar Análise de Caso</a>`
+                };
+            } else {
+                funnel_category = 'nutricao';
+                resultado = {
+                    icon: getIcon('database', 'text-gray-500', 'bg-gray-100'),
+                    title: 'Obrigado pelo seu Interesse',
+                    message: `Obrigado, ${name}. Com base nas respostas, precisamos de mais detalhes para confirmar elegibilidade. Aproveite os materiais e retorne com informações adicionais sobre o parentesco e status migratório.`,
+                    cta: `<a href="https://calendar.app.google/xZQZSHETH857F4Rj6" target="_blank" rel="noopener noreferrer" class="block w-full text-center bg-gray-600 text-white font-bold py-3 px-6 rounded-md hover:bg-gray-700 transition duration-200">Ver Disponibilidade de Agenda</a>`
+                };
+            }
+
+            data.funnel_category = funnel_category;
+            data.resultado_titulo = resultado.title;
+            const WEBHOOK_URL = 'SEU_LINK_DO_WEBHOOK';
+
+            try {
+                await new Promise(resolve => setTimeout(resolve, 800));
+                const response = await fetch(WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                if (!response.ok) console.error('Falha no Webhook');
+            } catch (error) {
+                console.error('Erro no Webhook:', error);
+            }
+
+            document.getElementById('resultadoIcon').innerHTML = resultado.icon;
+            document.getElementById('resultadoTitulo').textContent = resultado.title;
+            document.getElementById('resultadoMensagem').innerHTML = resultado.message;
+            document.getElementById('resultadoProximosPassos').innerHTML = resultado.cta;
+
+            document.getElementById('formWrapper').classList.add('hidden');
+            document.getElementById('resultadoWrapper').classList.remove('hidden');
+        });
+
+        function getIcon(name, textClass, bgClass) {
+            const icons = {
+                star: `<svg class="w-8 h-8 ${textClass}" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118L2.98 10.099c-.783-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>`,
+                briefcase: `<svg class="w-8 h-8 ${textClass}" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2 2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>`,
+                database: `<svg class="w-8 h-8 ${textClass}" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path></svg>`
+            };
+            return `<div class="w-16 h-16 rounded-full ${bgClass} flex items-center justify-center mx-auto mb-6">${icons[name] || icons.database}</div>`;
+        }
+
+        showStep(1);
+    </script>
+</body>
+</html>
